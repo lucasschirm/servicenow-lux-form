@@ -1,0 +1,8 @@
+{
+  "scope": "x_2350307_luxform",
+  "scopeId": "d7596dac95394980abae4d4deaf46623",
+  "name": "LitJS Now Form",
+  "metadataDir": "src/plugin-xmls",
+  "appOutputDir": "dist-metadata/app",
+  "packageSourceCodeOnInstance": true
+}

@@ -1,0 +1,11 @@
+{
+  "name": "LitJS Now Form",
+  "projectId": "x-2350307-luxform-lucasschirm-sn-lux-form",
+  "srcDir": "src/lux",
+  "development": {
+    "token": ""
+  },
+  "build": {
+    "exclude": ["**/*.test.js", "**/test/**"]
+  }
+}
