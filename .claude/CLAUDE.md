@@ -1,18 +1,23 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with **LitJS Now Form** — an AIUX **extension** application.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Use `AGENTS.md` as the canonical project and ServiceNow AIUX guidance. It contains the cross-agent rules, recommended skills, project conventions, and common commands for this extension application.
-
-The ServiceNow agent packs are declared in `package.json`, under `devDependencies` or `dependencies`. A `postinstall` script copies the skills of every `@servicenow/agent-pack-*` package that `package.json` declares, from `node_modules/@servicenow/agent-pack-*` into `.claude/skills`, then symlinks `.claude/skills` into `.agents/skills` so any agent can read them, automatically on `pnpm install`. Run `pnpm agent:skills` to force a re-copy.
+Claude-specific notes only. Shared project guidance is in `AGENTS.md`, imported by the root `CLAUDE.md`.
 
 ## Skills
 
+Skills are copied into `.claude/skills` by `pnpm install`. If they are missing (e.g. a fresh worktree), install first.
+
 | Skill | When to invoke |
 | ----- | -------------- |
-| `aiux:aiux-build` | **All app work** — extension pages, lifecycle modules (`application.js`), widgets, server scripts, `AIUXElement` patterns, loaders, and deploy pipeline |
-| `ui-discovery` | **Before any UI code** — checks reusable packaged platform components |
-| `accessibility:accessibility` | Any interactive element, keyboard handling, or ARIA |
-| `aiux:internationalization` | Any user-visible string |
-| `aiux:localization` | Locale-specific formatting or RTL |
-| `horizon-design-knowledge:motion` | Any animation or transition |
+| `aiux-build` | **All app work**: extension pages, view pages, lifecycle modules, widgets, server scripts, `AIUXElement` patterns, loaders, deploy pipeline |
+| `ui-discovery` | **Before any UI code**: checks reusable packaged platform components |
+| `responsive-design` | Before writing any HTML or CSS |
+| `accessibility` | Every UI build or edit |
+| `internationalization` | Any user-visible string, date, number or sort |
+| `localization` | Locale-specific formatting or RTL |
+| `motion` | Any animation or transition |
+
+## Lint hook
+
+A `PostToolUse` hook (`.claude/hooks/lint-changed.mjs`) runs ESLint on changed `.js`/`.mjs` files after every Edit, Write or Bash call and feeds errors back. It silently does nothing when `node_modules` is missing, so no output is not proof that lint passed; run `pnpm lint`.
