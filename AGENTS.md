@@ -6,6 +6,32 @@ Guidance for AI coding agents working in **LitJS Now Form** — an AIUX **extens
 
 Use `AGENTS.md` as the canonical guidance file for coding agents such as Claude Code, Gemini CLI, Codex, Cascade, and other repository-aware assistants. Tool-specific files such as `CLAUDE.md` and `GEMINI.md` should point back here instead of duplicating project rules.
 
+## Project Goal
+
+Implement the ServiceNow record form in Lit/Lux (AIUX), equivalent to the existing AngularJS and Seismic implementations. It must follow the platform's form views, UI actions and client scripts.
+
+- Existing ServiceNow form behavior is the spec. When behavior is unclear, find out what the platform does; do not invent an alternative.
+- Do not add layers, features or abstractions that the ServiceNow form does not have, and do not solve something differently from how the platform solves it.
+
+### Platform form building blocks
+
+`@servicenow/aiux` already ships a Lit record form. Know what it covers before writing any form code:
+
+| Concern | Platform piece |
+| ------- | -------------- |
+| Record fetch, view resolution, client scripting setup, shared `RecordContext` | `<aiux-record-provider>`, `RecordDataManager`, `RecordAPIKey` from `@servicenow/aiux/aiux-components-record` |
+| Layout, sections, fields | `<aiux-record-form>` (reads `FormAPI`) |
+| UI actions (`sys_ui_action`) | `<aiux-record-actions>` (reads `ActionsAPI`) |
+| Header, form messages, related lists | `<aiux-record-header>`, `<aiux-record-form-messages>`, `<aiux-record-related-lists>` |
+| Client script runtime | `@servicenow/aiux/aiux-client-scripting` (TypeScript source is in the package under `libraries/client-scripting/src`) |
+
+- Record components are presentational: they fetch nothing and run no scripts, so they need a provider above them. Core UI's own record pages already include one.
+- On the provider, `is-core-ui` (default `true`) selects Desktop + All client scripts and UI16 execution order; `false` selects the Service Portal / Mobile / Workspace experience. `view` is only a fallback, while `forced-view-name` bypasses user preference and view rules.
+- Import record context from the package root, never the `/context` subpath. They create unrelated contexts, and the wrong one is silently `null`.
+- To replace the page rendered for a `sys_ui_view`, use a view page at `<srcDir>/extensions/glide/record/<view>/view.js`, not a routed `page.js`.
+
+Details: `aiux-build` skill (`references/app/page-views.md`, `references/widget/record-widgets.md`) and `ui-discovery` skill (`references/components/aiux-record-*.md`).
+
 ## Mandatory UI Edit Checklist
 
 For any request that involves building or updating UI, run the `ui-discovery` check first — before writing code or making a plan — for every UI request, including follow-up edits, even if the skill is already loaded.
@@ -13,9 +39,9 @@ For any request that involves building or updating UI, run the `ui-discovery` ch
 Use the ServiceNow AIUX skills before changing app code:
 
 - `ui-discovery` — see Mandatory UI Edit Checklist above
-- `aiux:aiux-build` for pages, routes, layouts, widgets, server scripts, `AIUXElement` lifecycle/decorators/loaders/context patterns, and deploy pipeline work
-- `horizon-design-knowledge:design-knowledge` for UI generation and design standards
-- `accessibility:accessibility` for accessibility audits and fixes
+- `aiux-build` for pages, routes, layouts, widgets, server scripts, `AIUXElement` lifecycle/decorators/loaders/context patterns, and deploy pipeline work
+- `components`, `compositions`, `patterns` and `responsive-design` for UI generation and design standards
+- `accessibility` for accessibility audits and fixes
 
 The ServiceNow agent packs are declared in `package.json`, under `devDependencies` or `dependencies`, so they install with the project. A `postinstall` script copies the skills of every `@servicenow/agent-pack-*` package that `package.json` declares, from `node_modules/@servicenow/agent-pack-*` into `.claude/skills` automatically on every `pnpm install` — no manual step, and it works for any agent rather than relying on a Claude-specific hook. Run `pnpm agent:skills` to force a re-copy (e.g. after editing a skill, or if you installed with `--ignore-scripts`).
 
@@ -83,11 +109,19 @@ There are two places a lifecycle module can live, and they are not interchangeab
 ## Commands
 
 ```bash
+pnpm install                   # also copies the agent skills
 pnpm dev
 pnpm build
 pnpm lint
-pnpm deploy
+pnpm exec eslint <path>        # lint one file
+pnpm run deploy
+pnpm run deploy:reinstall
+pnpm run doctor                # needs `run`: bare `pnpm doctor` is a pnpm built-in
 ```
+
+Node >= 24.14.1 (`.nvmrc`). `dev` and `deploy` need an authenticated instance (`pnpm exec now-sdk auth`). `now.config.json` holds the app scope; `aiux.json` holds `projectId` and `srcDir`.
+
+No test runner is configured. `aiux.json` already excludes `**/*.test.js` and `**/test/**` from the build.
 
 `pnpm dev` resolves the host declared under `<srcDir>/extensions/` automatically — the dev server itself points `aiux.json#development.host` at it and pulls the host's source into `.aiux/source-cache/` if it isn't already there, prompting once to confirm. Once set, this is a silent no-op on every later `pnpm dev`.
 
