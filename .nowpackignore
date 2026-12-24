@@ -7,3 +7,9 @@
 # dominate the artifact: ~2.8 MB across ~270 files on a real app.
 .agents/
 .claude/skills/
+
+# Not part of the extension: the host app, tests and documents.
+host/
+test/
+e2e/
+docs/

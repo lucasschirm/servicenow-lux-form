@@ -13,6 +13,25 @@ Implement the ServiceNow record form in Lit/Lux (AIUX), equivalent to the existi
 - Existing ServiceNow form behavior is the spec. When behavior is unclear, find out what the platform does; do not invent an alternative.
 - Do not add layers, features or abstractions that the ServiceNow form does not have, and do not solve something differently from how the platform solves it.
 
+## This Repository
+
+| Path | What it is |
+| ---- | ---------- |
+| `/` | The extension: everything the form is. Its `aiux.json` `projectId` is its own and does not change |
+| `host/` | The `luxform` host app: its own `package.json`, `aiux.json` and `now.config.json` (scope `x_2350307_luxhost`, `projectId` `sn_lux_form`). It only gives the form page its address |
+| `src/lux/extensions/sn_lux_form/luxform/` | The pages and lifecycle module that overlay the host: `/aiux/luxform/form` |
+| `test/`, `e2e/` | Test helpers and invented fixtures; browser tests against `pnpm dev` |
+
+- The integration branch is `main`; there is no `dev` branch. Work for the record form epic is merged into its feature branch, which a human merges into `main`.
+- The repository is public. Never commit credentials, the instance address, raw server responses, or ServiceNow source and templates.
+- `pnpm dev` talks to the real instance, so a save there is a real write. Test on records you created.
+
+### The host
+
+- Run its commands inside `host/`: `pnpm install`, `pnpm build`, `pnpm run deploy`. Only the host is installed on the shared development instance; the extension runs from local preview.
+- Its experience ID, a hash of project ID and basename, is `407a3e0ced259e1c043136e84be85253`. `experienceAcls` in `host/aiux.json` lets any signed-in user open it; without it only AIUX administrators get in.
+- A build emits no experience record unless the host has a page, so it has one placeholder page, `/aiux/luxform/about`, private to the host (`@global(false)`). The build warns that the landing page `/form` is not in the host: the extension provides it.
+
 ### Platform form building blocks
 
 `@servicenow/aiux` already ships a Lit record form. Know what it covers before writing any form code:
@@ -102,7 +121,7 @@ There are two places a lifecycle module can live, and they are not interchangeab
 - Components extend `AIUXElement` from `@servicenow/aiux/aiux-components-core`, never `LitElement`
 - Guard browser globals with `isServer` from `lit`
 - Use Tailwind + DaisyUI for styling; no `--now-*` CSS tokens
-- Every `@customElement` tag starts with the tag prefix: `aiux.json` `projectId` with `_` turned into `-` (or `uniqueTagPrefixOverride` when set), so it can't collide with the host's or other extensions' elements. The build fails on an unprefixed tag
+- Every `@customElement` tag of this extension starts with `x-luxform-` (`uniqueTagPrefixOverride` in `aiux.json`), so it can't collide with the host's or other extensions' elements. The build fails on an unprefixed tag. The prefix is part of the public API. The host keeps its own, `sn-lux-form-`
 - Net-new pages the host doesn't own can be role-gated with `@roles(['admin'])`
 - Prefer `pnpm build` before deploy
 
@@ -112,6 +131,8 @@ There are two places a lifecycle module can live, and they are not interchangeab
 pnpm install                   # also copies the agent skills
 pnpm dev
 pnpm build
+pnpm test                      # unit tests in a real browser, no instance
+pnpm test:e2e                  # browser tests against a running `pnpm dev`
 pnpm lint
 pnpm exec eslint <path>        # lint one file
 pnpm run deploy
@@ -119,9 +140,19 @@ pnpm run deploy:reinstall
 pnpm run doctor                # needs `run`: bare `pnpm doctor` is a pnpm built-in
 ```
 
-Node >= 24.14.1 (`.nvmrc`). `dev` and `deploy` need an authenticated instance (`pnpm exec now-sdk auth`). `now.config.json` holds the app scope; `aiux.json` holds `projectId` and `srcDir`.
+Node >= 24.14.1 (`.nvmrc`), pnpm 10 (`packageManager` in `package.json`; pnpm 11 and later ignore the `pnpm` settings there, and the install fails). `dev` and `deploy` need an authenticated instance (`pnpm exec now-sdk auth`). `now.config.json` holds the app scope; `aiux.json` holds `projectId` and `srcDir`.
 
-No test runner is configured. `aiux.json` already excludes `**/*.test.js` and `**/test/**` from the build.
+CI (`.github/workflows/ci.yml`) installs, lints, builds and tests the extension, and builds the host, on every pull request. A build writes `src/fluent/generated/keys.ts`; commit it, because CI builds with `--frozenKeys`.
+
+### Tests
+
+- `pnpm test` runs Vitest in headless Chromium over `src/lux/**/*.test.js`, plus `test/**/*.test.js` for the helpers' own tests. Tests sit beside the file they test. Once per machine: `pnpm exec playwright install chromium`.
+- `expectAccessible(element)` from `test/helpers/a11y.js` fails a test on WCAG 2.2 A and AA violations.
+- `test/fixtures/` holds invented data.
+- `vitest.config.js` compiles decorators as the AIUX build does, and stands in for what the platform supplies and npm does not (`test/stubs/`, `test/setup.js`).
+- `pnpm test:e2e` runs Playwright over `e2e/**/*.spec.js`. Start `pnpm dev` first. It reads `LUXFORM_BASE_URL` (default `http://localhost`), `LUXFORM_USERNAME`, `LUXFORM_PASSWORD` and the records a spec names, such as `LUXFORM_INCIDENT_SYS_ID`, from the environment.
+
+`aiux.json` excludes `**/*.test.js` and `**/test/**` from the build.
 
 `pnpm dev` resolves the host declared under `<srcDir>/extensions/` automatically — the dev server itself points `aiux.json#development.host` at it and pulls the host's source into `.aiux/source-cache/` if it isn't already there, prompting once to confirm. Once set, this is a silent no-op on every later `pnpm dev`.
 

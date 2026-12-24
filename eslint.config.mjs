@@ -28,11 +28,15 @@ const babelLanguageOptions = {
 export default [
   {
     ignores: [
-      'node_modules/**',
-      'dist/**',
-      'dist-metadata/**',
-      '.aix/**',
-      '.now/**',
+      // `**/` also covers the host app's own folders under host/.
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/dist-metadata/**',
+      '**/.aix/**',
+      '**/.now/**',
+      '**/.aiux/**',
+      'playwright-report/**',
+      'test-results/**',
       'coverage/**',
       'target/**',
       '.types/**',
@@ -82,10 +86,15 @@ export default [
   ...aiuxI18n.flatConfigs.recommended,
   // SSR-safety rules for Lit components rendered server-side. Extension pages
   // live under src/lux/extensions/<host_project_id>/<route_id>/pages/, so include that
-  // tree alongside the conventional src/lux/components/ directory.
+  // tree alongside src/lux/components/ and src/lux/widgets/. A widget's
+  // server-script.js runs in Glide, not in the server render.
   {
-    files: ['src/lux/components/**/*.js', 'src/lux/extensions/**/*.js'],
-    ignores: ['**/__tests__/**', '**/*.test.js'],
+    files: [
+      'src/lux/components/**/*.js',
+      'src/lux/extensions/**/*.js',
+      'src/lux/widgets/**/*.js'
+    ],
+    ignores: ['**/__tests__/**', '**/*.test.js', '**/server-script.js'],
     plugins: {'@servicenow/aiux-ssr': ssrPlugin},
     rules: {
       '@servicenow/aiux-ssr/no-browser-globals-in-render': 'error',

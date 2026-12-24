@@ -13,3 +13,5 @@ dist-metadata/
 *.local
 pages/.widget-sandbox/
 pages/.widget-sandbox-bare/
+playwright-report/
+test-results/

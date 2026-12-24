@@ -1,0 +1,8 @@
+{
+  "scope": "x_2350307_luxhost",
+  "scopeId": "7a72e1d442fc4da48f8c345d34beae7b",
+  "name": "Lux Form",
+  "metadataDir": "src/plugin-xmls",
+  "appOutputDir": "dist-metadata/app",
+  "packageSourceCodeOnInstance": true
+}

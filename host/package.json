@@ -1,0 +1,35 @@
+{
+  "name": "@lucasschirm/sn-lux-form-host",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AIUX host application that gives the record form page its address",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "build": "now-sdk build",
+    "deploy": "now-sdk install",
+    "deploy:reinstall": "now-sdk install --reinstall"
+  },
+  "dependencies": {
+    "@servicenow/aiux": "23.41.7",
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "@servicenow/sdk": "4.15.0"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@servicenow/aiux-components-condition-builder",
+      "@servicenow/aiux-document-viewer",
+      "@swc/core",
+      "core-js",
+      "isolated-vm",
+      "libxmljs2",
+      "sn-http-request"
+    ]
+  }
+}
