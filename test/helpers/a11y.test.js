@@ -1,6 +1,7 @@
 import {html, render} from 'lit';
 import {afterEach, expect, test} from 'vitest';
 
+import '../fixtures/hidden-name-button.js';
 import '../fixtures/sample-field.js';
 import {expectAccessible} from './a11y.js';
 
@@ -51,6 +52,15 @@ test('fails on an unlabelled input inside a shadow root', async () => {
   element.attachShadow({mode: 'open'}).innerHTML = '<input type="text" />';
 
   await expect(expectAccessible(element)).rejects.toThrow(/label/);
+});
+
+test('fails on a name that a Tailwind class hides', async () => {
+  const element = mount(
+    html`<x-luxform-test-hidden-name-button></x-luxform-test-hidden-name-button>`
+  );
+  await element.updateComplete;
+
+  await expect(expectAccessible(element)).rejects.toThrow(/button-name/);
 });
 
 test('refuses an element that is not in the document', async () => {

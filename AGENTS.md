@@ -147,9 +147,9 @@ CI (`.github/workflows/ci.yml`) installs, lints, builds and tests the extension,
 ### Tests
 
 - `pnpm test` runs Vitest in headless Chromium over `src/lux/**/*.test.js`, plus `test/**/*.test.js` for the helpers' own tests. Tests sit beside the file they test. Once per machine: `pnpm exec playwright install chromium`.
-- `expectAccessible(element)` from `test/helpers/a11y.js` fails a test on WCAG 2.2 A and AA violations.
+- `expectAccessible(element)` from `test/helpers/a11y.js` fails a test on WCAG 2.2 A and AA violations. Wait until the control exists before calling it: it does not wait for what a child renders later. Tests load the platform's Tailwind sheet but no theme palette, so it does not check the contrast of theme colours.
 - `test/fixtures/` holds invented data.
-- `vitest.config.js` compiles decorators as the AIUX build does, and stands in for what the platform supplies and npm does not (`test/stubs/`, `test/setup.js`).
+- `vitest.config.js` compiles decorators as the AIUX build does, and stands in for what the platform supplies and npm does not (`test/stubs/`, `test/setup.js`). A packaged component that imports something only as it renders needs an entry in `optimizeDeps.include`, or Vite reloads the run.
 - `pnpm test:e2e` runs Playwright over `e2e/**/*.spec.js`. Start `pnpm dev` first. It reads `LUXFORM_BASE_URL` (default `http://localhost`), `LUXFORM_USERNAME`, `LUXFORM_PASSWORD` and the records a spec names, such as `LUXFORM_INCIDENT_SYS_ID`, from the environment.
 
 `aiux.json` excludes `**/*.test.js` and `**/test/**` from the build.

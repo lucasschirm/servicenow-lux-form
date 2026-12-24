@@ -79,6 +79,14 @@ export default defineConfig({
     // Bundle every dependency before the first test. Finding one mid-run
     // reloads the page and fails whichever test is loading.
     entries: ['src/**/*.js', 'test/**/*.js', '!test/helpers/e2e.js'],
+    // The record components import these only when they render, which the
+    // scan of the entries does not see.
+    include: [
+      '@servicenow/aiux-components-control',
+      '@servicenow/aiux-components-list/src/components/list-layouts/list/aiux-list.js',
+      '@servicenow/aiux-components-list/src/components/list-reference/aiux-list-reference-connected.js',
+      '@servicenow/aiux-components-list/src/components/pagination/aiux-pagination.js'
+    ],
     rolldownOptions: {plugins: [aiuxVersionedImports()]}
   },
   test: {
