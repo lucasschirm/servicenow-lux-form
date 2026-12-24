@@ -1,0 +1,13 @@
+{
+  "name": "Lux Form",
+  "projectId": "sn_lux_form",
+  "basename": "luxform",
+  "srcDir": "src/lux",
+  "landing": "/form",
+  "experienceAcls": [
+    {"decision": "allow_if", "securityAttribute": "user_is_authenticated"}
+  ],
+  "development": {
+    "token": ""
+  }
+}
