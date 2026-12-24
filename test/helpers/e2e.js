@@ -23,6 +23,9 @@ export async function openSignedIn(page, path) {
   if (!(await userName.isVisible())) return;
 
   await userName.fill(requireEnv('LUXFORM_USERNAME'));
+  // The login page asks for the password on a second step on some instances.
+  const next = page.getByRole('button', {name: 'Next', exact: true});
+  if (await next.isVisible()) await next.click();
   await page.getByLabel(/^password/i).fill(requireEnv('LUXFORM_PASSWORD'));
   await page.getByRole('button', {name: /log ?in/i}).click();
   await page.locator('aiux-record-form').waitFor();
